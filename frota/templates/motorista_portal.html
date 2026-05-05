@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSW - Portal do Motorista</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f6ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: white;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 65px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2b7be0;
+            text-decoration: none;
+        }
+        .navbar .logo span {
+            background: #2b7be0;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .navbar .portal-badge {
+            background: #e8f1fd;
+            color: #2b7be0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* TELA DE IDENTIFICAÇÃO */
+        .card-identificacao {
+            background: white;
+            border-radius: 24px;
+            padding: 50px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 8px 32px rgba(43,123,224,0.12);
+            border: 1px solid #e2eaf5;
+            animation: fadeUp 0.4s ease both;
+            text-align: center;
+        }
+        .card-identificacao .icon { font-size: 60px; margin-bottom: 16px; }
+        .card-identificacao h2 { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 8px; }
+        .card-identificacao p { font-size: 14px; color: #64748b; margin-bottom: 30px; line-height: 1.6; }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group input, .form-group select {
+            background: #f8faff;
+            border: 1.5px solid #e2eaf5;
+            color: #1e3a5f;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            width: 100%;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2b7be0;
+            box-shadow: 0 0 0 3px rgba(43,123,224,0.1);
+        }
+
+        .btn-primary {
+            background: #2b7be0;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s, transform 0.15s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-primary:hover { background: #1a6acc; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: #f0f6ff;
+            color: #2b7be0;
+            border: 1.5px solid #e2eaf5;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover { background: #e2eaf5; transform: translateY(-1px); }
+
+        /* TELA DO MOTORISTA IDENTIFICADO */
+        .card-motorista {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 8px 32px rgba(43,123,224,0.12);
+            border: 1px solid #e2eaf5;
+            animation: fadeUp 0.4s ease both;
+            overflow: hidden;
+        }
+
+        .motorista-header {
+            background: linear-gradient(135deg, #2b7be0, #5ba3f5);
+            padding: 30px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .motorista-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .motorista-info h3 { font-size: 18px; font-weight: 700; }
+        .motorista-info p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+        .motorista-body { padding: 30px; display: flex; flex-direction: column; gap: 20px; }
+
+        .alert-vencida {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #fecaca;
+            text-align: center;
+        }
+
+        .viagem-ativa {
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .viagem-ativa h4 { font-size: 13px; font-weight: 600; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .viagem-info { display: flex; flex-direction: column; gap: 8px; }
+        .viagem-info-row { display: flex; justify-content: space-between; font-size: 14px; }
+        .viagem-info-row span:first-child { color: #64748b; }
+        .viagem-info-row span:last-child { font-weight: 600; color: #1e3a5f; }
+
+        .section-title { font-size: 14px; font-weight: 600; color: #1e3a5f; }
+
+        .badge-cnh-valida { background: #dcfce7; color: #16a34a; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-cnh-vencida { background: #fee2e2; color: #dc2626; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .alert-erro {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #fecaca;
+        }
+        .alert-sucesso {
+            background: #dcfce7;
+            color: #16a34a;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #bbf7d0;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a class="logo" href="/login"><span>TSW</span> Tech Secure Wheel</a>
+        <span class="portal-badge">🚛 Portal do Motorista</span>
+    </div>
+
+    <div class="container">
+
+        {% if not motorista %}
+        <!-- TELA DE IDENTIFICAÇÃO -->
+        <div class="card-identificacao">
+            <div class="icon">👤</div>
+            <h2>Identificação</h2>
+            <p>Digite o número da sua CNH para acessar o portal e registrar sua viagem.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert-erro" style="margin-bottom: 20px;">⚠️ {{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="/motorista" style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="form-group">
+                    <label>Número da CNH</label>
+                    <input type="text" name="cnh" placeholder="ex: 12345678900" required>
+                </div>
+                <button class="btn-primary" type="submit">Acessar Portal</button>
+            </form>
+        </div>
+
+        {% else %}
+        <!-- TELA DO MOTORISTA IDENTIFICADO -->
+        <div class="card-motorista">
+            <div class="motorista-header">
+                <div class="motorista-avatar">{{ motorista[1][0] }}</div>
+                <div class="motorista-info">
+                    <h3>{{ motorista[1] }}</h3>
+                    <p>CNH: {{ motorista[2] }} &nbsp;|&nbsp;
+                        {% if motorista[3] >= now %}
+                            <span class="badge-cnh-valida">✅ CNH Válida</span>
+                        {% else %}
+                            <span class="badge-cnh-vencida">⚠️ CNH Vencida</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="motorista-body">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        {% if category == 'erro' %}
+                            <div class="alert-erro">⚠️ {{ message }}</div>
+                        {% else %}
+                            <div class="alert-sucesso">✅ {{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+
+                {% if motorista[3] < now %}
+                <div class="alert-vencida">
+                    ⚠️ Sua CNH está vencida. Não é possível registrar viagens. Procure o gestor da frota.
+                </div>
+
+                {% elif viagem_ativa %}
+                <!-- VIAGEM EM ANDAMENTO -->
+                <div class="viagem-ativa">
+                    <h4>🔵 Viagem em andamento</h4>
+                    <div class="viagem-info">
+                        <div class="viagem-info-row">
+                            <span>Caminhão</span>
+                            <span>{{ viagem_ativa[1] }} — {{ viagem_ativa[2] }}</span>
+                        </div>
+                        <div class="viagem-info-row">
+                            <span>Destino</span>
+                            <span>{{ viagem_ativa[3] }}</span>
+                        </div>
+                        <div class="viagem-info-row">
+                            <span>Saída</span>
+                            <span>{{ viagem_ativa[4] }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="section-title">Registrar Chegada</p>
+                <form method="POST" action="/motorista/chegada/{{ viagem_ativa[0] }}" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-group">
+                        <label>KM Percorrido</label>
+                        <input type="number" name="km_rodado" placeholder="ex: 350" step="0.1" required>
+                    </div>
+                    <button class="btn-primary" type="submit">✅ Registrar Chegada</button>
+                </form>
+
+                {% else %}
+                <!-- SEM VIAGEM ATIVA -->
+                <p class="section-title">Registrar Nova Saída</p>
+                <form method="POST" action="/motorista/saida" style="display: flex; flex-direction: column; gap: 14px;">
+                    <input type="hidden" name="motorista_id" value="{{ motorista[0] }}">
+                    <div class="form-group">
+                        <label>Caminhão</label>
+                        <select name="caminhao_id" required>
+                            <option value="">Selecione o caminhão</option>
+                            {% for c in caminhoes %}
+                                <option value="{{ c[0] }}">{{ c[1] }} — {{ c[2] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Destino</label>
+                        <input type="text" name="destino" placeholder="ex: São Paulo - SP" required>
+                    </div>
+                    <button class="btn-primary" type="submit">🚛 Registrar Saída</button>
+                </form>
+                {% endif %}
+
+                <form method="POST" action="/motorista/sair">
+                    <button class="btn-secondary" type="submit">Sair do Portal</button>
+                </form>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

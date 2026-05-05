@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSW - Tech Secure Wheel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f6ff; color: #1e3a5f; }
+
+        .navbar {
+            background: white;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            height: 65px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2b7be0;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+        .navbar .logo span {
+            background: #2b7be0;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .navbar a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .navbar a:hover { background: #f0f6ff; color: #2b7be0; }
+        .navbar a.active { background: #e8f1fd; color: #2b7be0; }
+
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 35px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1e3a5f; }
+        .page-header p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            border: 1px solid #e2eaf5;
+            box-shadow: 0 4px 16px rgba(43,123,224,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            animation: fadeUp 0.5s ease both;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.15s; }
+        .card:nth-child(3) { animation-delay: 0.25s; }
+        .card:nth-child(4) { animation-delay: 0.35s; }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(43,123,224,0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2b7be0, #7eb8f7);
+            border-radius: 18px 18px 0 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-icon {
+            background: linear-gradient(135deg, #e8f1fd, #d0e6ff);
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover .card-icon { transform: scale(1.1) rotate(-5deg); }
+
+        .card-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #e8f1fd;
+            color: #2b7be0;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1e3a5f;
+            line-height: 1;
+            letter-spacing: -1px;
+            transition: color 0.3s;
+        }
+        .card:hover .card-value { color: #2b7be0; }
+
+        .card-label {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-top: -8px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .card-footer .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.4); }
+        }
+    </style>
+</head>
+<body>
+   <div class="navbar">
+    <a class="logo" href="/"><span>TSW</span> Tech Secure Wheel</a>
+    <a href="/">Dashboard</a>
+    <a href="/caminhoes">Caminhões</a>
+    <a href="/motoristas">Motoristas</a>
+    <a href="/viagens">Viagens</a>
+    <a href="/relatorios">Relatórios</a>
+    <a href="/manutencoes">Manutenções</a>
+    <a href="/motorista" style="margin-left: auto;">🚛 Portal Motorista</a>
+    {% if session.usuario_id %}
+        <a href="/logout" style="color: #e94560;">Sair</a>
+    {% endif %}
+</div>
+    <div class="container">
+        <div class="page-header">
+            <h2>Dashboard</h2>
+            <p>Visão geral da frota em tempo real</p>
+        </div>
+
+        {% if alertas %}
+<div class="alertas" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px;">
+    {% for alerta in alertas %}
+    <div style="
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        animation: fadeUp 0.4s ease both;
+        {% if alerta.tipo == 'danger' %}
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        {% else %}
+            background: #fefce8;
+            color: #ca8a04;
+            border: 1px solid #fef08a;
+        {% endif %}
+    ">
+        <span style="font-size: 20px;">{{ alerta.icone }}</span>
+        {{ alerta.mensagem }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-icon">🚛</div>
+                    <span class="card-badge">FROTA</span>
+                </div>
+                <div class="card-value">{{ total_caminhoes }}</div>
+                <div class="card-label">Total de Caminhões</div>
+                <div class="card-footer">
+                    <div class="dot"></div>
+                    Atualizado agora
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-icon">👤</div>
+                    <span class="card-badge">EQUIPE</span>
+                </div>
+                <div class="card-value">{{ total_motoristas }}</div>
+                <div class="card-label">Total de Motoristas</div>
+                <div class="card-footer">
+                    <div class="dot"></div>
+                    Atualizado agora
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-icon">🛣️</div>
+                    <span class="card-badge">ATIVO</span>
+                </div>
+                <div class="card-value">{{ em_viagem }}</div>
+                <div class="card-label">Caminhões em Viagem</div>
+                <div class="card-footer">
+                    <div class="dot"></div>
+                    Atualizado agora
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-icon">📍</div>
+                    <span class="card-badge">ROTAS</span>
+                </div>
+                <div class="card-value">{{ viagens_ativas }}</div>
+                <div class="card-label">Viagens em Andamento</div>
+                <div class="card-footer">
+                    <div class="dot"></div>
+                    Atualizado agora
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

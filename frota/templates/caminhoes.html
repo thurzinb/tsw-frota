@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSW - Caminhões</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f6ff; color: #1e3a5f; }
+
+        .navbar {
+            background: white;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            height: 65px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2b7be0;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+        .navbar .logo span {
+            background: #2b7be0;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .navbar a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .navbar a:hover { background: #f0f6ff; color: #2b7be0; }
+        .navbar a.active { background: #e8f1fd; color: #2b7be0; }
+
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1e3a5f; }
+        .page-header p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        .form-box {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 30px;
+            border: 1px solid #e2eaf5;
+            box-shadow: 0 4px 16px rgba(43,123,224,0.07);
+            animation: fadeUp 0.4s ease both;
+        }
+        .form-box h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 18px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input {
+            background: #f8faff;
+            border: 1.5px solid #e2eaf5;
+            color: #1e3a5f;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #2b7be0;
+            box-shadow: 0 0 0 3px rgba(43,123,224,0.1);
+        }
+        .btn-primary {
+            background: #2b7be0;
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+        .btn-primary:hover { background: #1a6acc; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .table-box {
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e2eaf5;
+            box-shadow: 0 4px 16px rgba(43,123,224,0.07);
+            overflow: hidden;
+            animation: fadeUp 0.5s ease both;
+            animation-delay: 0.1s;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f8faff;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2eaf5;
+        }
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #1e3a5f;
+            transition: background 0.15s;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8faff; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-disponivel { background: #dcfce7; color: #16a34a; }
+        .badge-viagem { background: #fef3c7; color: #d97706; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+   <div class="navbar">
+    <a class="logo" href="/"><span>TSW</span> Tech Secure Wheel</a>
+    <a href="/">Dashboard</a>
+    <a href="/caminhoes">Caminhões</a>
+    <a href="/motoristas">Motoristas</a>
+    <a href="/viagens">Viagens</a>
+    <a href="/relatorios">Relatórios</a>
+    <a href="/manutencoes">Manutenções</a>
+    <a href="/motorista" style="margin-left: auto;">🚛 Portal Motorista</a>
+    {% if session.usuario_id %}
+        <a href="/logout" style="color: #e94560;">Sair</a>
+    {% endif %}
+</div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Caminhões</h2>
+            <p>Gerencie os veículos da frota</p>
+        </div>
+
+        <form class="form-box" action="/cadastrar_caminhao" method="POST">
+            <h3>➕ Novo Caminhão</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Placa</label>
+                    <input type="text" name="placa" placeholder="ex: ABC-1234" required>
+                </div>
+                <div class="form-group">
+                    <label>Modelo</label>
+                    <input type="text" name="modelo" placeholder="ex: Volvo FH" required>
+                </div>
+                <div class="form-group">
+                    <label>Ano</label>
+                    <input type="number" name="ano" placeholder="ex: 2022" required>
+                </div>
+                <button class="btn-primary" type="submit">Cadastrar</button>
+            </div>
+        </form>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Placa</th>
+                        <th>Modelo</th>
+                        <th>Ano</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                        <th>Excluir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in caminhoes %}
+                    <td>
+    <a href="/qrcode/{{ c[0] }}" style="
+        background: #e8f1fd;
+        color: #2b7be0;
+        padding: 6px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    ">📱 QR Code</a>
+</td>
+                    <tr>
+                        <td>#{{ c[0] }}</td>
+                        <td><strong>{{ c[1] }}</strong></td>
+                        <td>{{ c[2] }}</td>
+                        <td>{{ c[3] }}</td>
+                        <td>
+                            {% if c[4] == 'disponivel' %}
+                                <span class="badge badge-disponivel">✅ Disponível</span>
+                            {% else %}
+                                <span class="badge badge-viagem">🚛 Em Viagem</span>
+                            {% endif %}
+                        </td>
+                        <td>
+    {% if session.usuario_id %}
+    <form action="/excluir_caminhao/{{ c[0] }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir este caminhão?')">
+        <button type="submit" style="
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s;
+        ">🗑️ Excluir</button>
+    </form>
+    {% endif %}
+</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

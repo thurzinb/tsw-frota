@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSW - Relatórios</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f6ff; color: #1e3a5f; }
+
+        .navbar {
+            background: white;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            height: 65px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2b7be0;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+        .navbar .logo span {
+            background: #2b7be0;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .navbar a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .navbar a:hover { background: #f0f6ff; color: #2b7be0; }
+        .navbar a.active { background: #e8f1fd; color: #2b7be0; }
+
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; color: #1e3a5f; }
+        .page-header p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2eaf5;
+            box-shadow: 0 4px 16px rgba(43,123,224,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeUp 0.4s ease both;
+        }
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+        .stat-label { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 32px; font-weight: 700; color: #2b7be0; }
+        .stat-sub { font-size: 12px; color: #94a3b8; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 24px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            border: 1px solid #e2eaf5;
+            box-shadow: 0 4px 16px rgba(43,123,224,0.07);
+            animation: fadeUp 0.5s ease both;
+        }
+        .chart-card:nth-child(1) { animation-delay: 0.1s; }
+        .chart-card:nth-child(2) { animation-delay: 0.2s; }
+        .chart-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .chart-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 6px;
+        }
+        .chart-card p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+        .chart-container { position: relative; height: 280px; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+    <a class="logo" href="/"><span>TSW</span> Tech Secure Wheel</a>
+    <a href="/">Dashboard</a>
+    <a href="/caminhoes">Caminhões</a>
+    <a href="/motoristas">Motoristas</a>
+    <a href="/viagens">Viagens</a>
+    <a href="/relatorios">Relatórios</a>
+    <a href="/manutencoes">Manutenções</a>
+    <a href="/motorista" style="margin-left: auto;">🚛 Portal Motorista</a>
+    {% if session.usuario_id %}
+        <a href="/logout" style="color: #e94560;">Sair</a>
+    {% endif %}
+</div>
+
+    <div class="container">
+        <div class="page-header" style="display: flex; align-items: center; justify-content: space-between;">
+    <div>
+        <h2>Relatórios</h2>
+        <p>Visão analítica da frota</p>
+    </div>
+    {% if session.usuario_id %}
+    <a href="/exportar_pdf" style="
+        background: #2b7be0;
+        color: white;
+        padding: 11px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    ">📄 Exportar PDF</a>
+    {% endif %}
+</div>
+
+        <!-- CARDS DE RESUMO -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-label">Total de Viagens</span>
+                <span class="stat-value">{{ total_viagens }}</span>
+                <span class="stat-sub">registradas no sistema</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">KM Total Rodado</span>
+                <span class="stat-value">{{ km_total }}</span>
+                <span class="stat-sub">quilômetros percorridos</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Média KM por Viagem</span>
+                <span class="stat-value">{{ km_media }}</span>
+                <span class="stat-sub">quilômetros em média</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Viagens Concluídas</span>
+                <span class="stat-value">{{ viagens_concluidas }}</span>
+                <span class="stat-sub">de {{ total_viagens }} no total</span>
+            </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="charts-grid">
+
+            <div class="chart-card">
+                <h3>KM por Motorista</h3>
+                <p>Total de quilômetros rodados por cada motorista</p>
+                <div class="chart-container">
+                    <canvas id="graficoMotoristas"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>KM por Caminhão</h3>
+                <p>Total de quilômetros rodados por cada veículo</p>
+                <div class="chart-container">
+                    <canvas id="graficoCaminhoes"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Viagens por Destino</h3>
+                <p>Destinos mais frequentes da frota</p>
+                <div class="chart-container">
+                    <canvas id="graficoDestinos"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const cores = [
+            '#2b7be0', '#5ba3f5', '#34d399', '#f59e0b',
+            '#f87171', '#a78bfa', '#fb923c', '#38bdf8'
+        ]
+
+        // Gráfico KM por Motorista
+        new Chart(document.getElementById('graficoMotoristas'), {
+            type: 'bar',
+            data: {
+                labels: {{ motoristas_labels | tojson }},
+                datasets: [{
+                    label: 'KM Rodado',
+                    data: {{ motoristas_km | tojson }},
+                    backgroundColor: cores,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { color: '#94a3b8', font: { family: 'Inter' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b', font: { family: 'Inter' } }
+                    }
+                }
+            }
+        })
+
+        // Gráfico KM por Caminhão
+        new Chart(document.getElementById('graficoCaminhoes'), {
+            type: 'bar',
+            data: {
+                labels: {{ caminhoes_labels | tojson }},
+                datasets: [{
+                    label: 'KM Rodado',
+                    data: {{ caminhoes_km | tojson }},
+                    backgroundColor: cores,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { color: '#94a3b8', font: { family: 'Inter' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b', font: { family: 'Inter' } }
+                    }
+                }
+            }
+        })
+
+        // Gráfico Destinos (pizza)
+        new Chart(document.getElementById('graficoDestinos'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ destinos_labels | tojson }},
+                datasets: [{
+                    data: {{ destinos_count | tojson }},
+                    backgroundColor: cores,
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#64748b',
+                            font: { family: 'Inter', size: 12 },
+                            padding: 16,
+                            boxWidth: 12,
+                            borderRadius: 4
+                        }
+                    }
+                }
+            }
+        })
+    </script>
+</body>
+</html>
